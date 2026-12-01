@@ -69,4 +69,14 @@ def test_keyword_ask_prioritizes_query_over_register(user_text, expected_action,
     assert result["category"] == expected_category
     assert result["location"] == expected_location
 
+# 測試 AI 回覆中包含多個允許類別時，是否取最早出現的那一個（而非最後一個或隨意挑選）
+@pytest.mark.parametrize("reply, user_text, expected_category", [
+    ("登記|雨傘、水壺|圖書館", "在圖書館撿到雨傘", "雨傘"),
+    ("查詢|耳機、鑰匙|體育館", "在體育館找耳機", "耳機"),
+])
+def test_parse_reply_picks_earliest_category_when_multiple_present(reply, user_text, expected_category):
+    assert ai_parser.parse_reply(reply, user_text)["category"] == expected_category
+
+
+
 # ---------------- 第二輪：邊界與錯誤情況 ----------------
