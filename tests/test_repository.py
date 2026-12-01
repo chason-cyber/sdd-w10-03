@@ -18,6 +18,54 @@ def test_get_item_not_found_returns_none(db):
 
 
 # ---------------- 第一輪：請從這裡開始加 ----------------
+def test_add_item_inserts_and_sets_defaults(sample_db):
+    new_id = repository.add_item(sample_db, "水壺", "圖書館", "藍色保溫瓶")
+    item = repository.get_item(sample_db, new_id)
 
+    assert isinstance(new_id, int) and new_id > 0
+    assert item is not None
+    assert item["category"] == "水壺"
+    assert item["location"] == "圖書館"
+    assert item["description"] == "藍色保溫瓶"
+    assert item["status"] == "待認領"
+    assert item["claimer"] is None
+
+
+def test_get_item_nonexistent_returns_none(sample_db):
+    assert repository.get_item(sample_db, 999) is None
+
+
+@pytest.mark.parametrize(
+    "category,location,expected_ids",
+    [
+        ("雨傘", "圖書館", [1]),
+        ("雨傘", "教室", [3]),
+        ("水壺", "圖書館", []),
+    ],
+)
+def test_find_items_filters_by_category_and_location(sample_db, category, location, expected_ids):
+    items = repository.find_items(sample_db, category=category, location=location)
+    assert [row["id"] for row in items] == expected_ids
+
+
+def test_mark_claimed_prevents_second_claim(sample_db):
+    first_result = repository.mark_claimed(sample_db, 1, "王小明")
+    second_result = repository.mark_claimed(sample_db, 1, "李小華")
+    item = repository.get_item(sample_db, 1)
+
+    assert first_result is True
+    assert second_result is False
+    assert item["status"] == "已認領"
+    assert item["claimer"] == "王小明"
+
+
+def test_category_stats_empty_items_keeps_zero_counts(db):
+    stats = repository.category_stats(db)
+
+    assert len(stats) > 0
+    assert all(
+        row["總件數"] == 0 and row["待認領"] == 0 and row["已認領"] == 0
+        for row in stats
+    )
 
 # ---------------- 第二輪：邊界與錯誤情況 ----------------
