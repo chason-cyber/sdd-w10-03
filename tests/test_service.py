@@ -47,3 +47,20 @@ def test_claim_already_claimed_item(sample_db):
     assert res["ok"] is False
 
 # ---------------- 第二輪：邊界與錯誤情況 ----------------
+# 測試每人認領數量剛好等於上限時再次認領會被拒絕（抓 P-S1 上限少算一件）
+def test_claim_rejects_when_reaching_max_claims(db, monkeypatch):
+    monkeypatch.setattr(service, "MAX_CLAIMS_PER_PERSON", 2)
+    assert service.report_found(db, "雨傘", "圖書館")["ok"] is True
+    assert service.report_found(db, "水壺", "餐廳")["ok"] is True
+    assert service.report_found(db, "耳機", "教室")["ok"] is True
+    assert service.claim(db, 1, "王小明")["ok"] is True
+    assert service.claim(db, 2, "王小明")["ok"] is True
+    res = service.claim(db, 3, "王小明")
+    assert res["ok"] is False
+
+
+# 測試描述長度超過 50 字會被拒絕（抓 P-S2 長度限制變成 60 字）
+def test_report_found_rejects_description_over_50_chars(db):
+    desc_51 = "a" * 51
+    res = service.report_found(db, "雨傘", "圖書館", desc_51)
+    assert res["ok"] is False
