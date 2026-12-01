@@ -69,3 +69,18 @@ def test_category_stats_empty_items_keeps_zero_counts(db):
     )
 
 # ---------------- 第二輪：邊界與錯誤情況 ----------------
+# 抓 P-R2：物品被標記為已認領後，find_items 查詢時應排除該筆物品
+def test_find_items_excludes_claimed_item(sample_db):
+    assert repository.mark_claimed(sample_db, 1, "王小明") is True
+    items = repository.find_items(sample_db, category="雨傘", location="圖書館")
+    assert [row["id"] for row in items] == []
+
+
+# 邊界案例：找不到指定編號的物品時，mark_claimed 應回傳 False
+def test_mark_claimed_nonexistent_item_returns_false(sample_db):
+    assert repository.mark_claimed(sample_db, 999, "王小明") is False
+
+
+# 邊界案例：查詢沒有認領紀錄的人員時，count_claimed_by 應回傳 0
+def test_count_claimed_by_unknown_claimer_returns_zero(sample_db):
+    assert repository.count_claimed_by(sample_db, "查無此人") == 0
