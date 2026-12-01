@@ -23,6 +23,50 @@ def test_parse_reply_fields(reply, user_text, field, expected):
 
 
 # ---------------- 第一輪：請從這裡開始加 ----------------
+@pytest.mark.parametrize("reply, user_text, expected", [
+    ("認領|雨傘|圖書館", "我要認領 12 號的雨傘", {
+        "action": "認領",
+        "category": "雨傘",
+        "location": "圖書館",
+        "item_id": 12,
+    }),
+    ("查詢|耳機|體育館", "請問有人撿到 3 號耳機嗎？", {
+        "action": "查詢",
+        "category": "耳機",
+        "location": "體育館",
+        "item_id": 3,
+    }),
+])
+def test_parse_reply_extracts_fields_and_item_id_from_user_text(reply, user_text, expected):
+    assert ai_parser.parse_reply(reply, user_text) == expected
 
+
+@pytest.mark.parametrize("user_text, replies, expected", [
+    (
+        "我在餐廳掉了水壺",
+        {"我在餐廳掉了水壺": "查詢|水壺|餐廳"},
+        {"action": "查詢", "category": "水壺", "location": "餐廳", "item_id": None},
+    ),
+    (
+        "我在操場撿到一把鑰匙",
+        {"我在操場撿到一把鑰匙": "登記|鑰匙|操場"},
+        {"action": "登記", "category": "鑰匙", "location": "操場", "item_id": None},
+    ),
+])
+def test_parse_message_with_fake_ai(fake_ai, user_text, replies, expected):
+    ask = fake_ai(replies)
+    assert ai_parser.parse_message(user_text, ask) == expected
+
+
+@pytest.mark.parametrize("user_text, expected_action, expected_category, expected_location", [
+    ("我昨天掉的雨傘，現在有人撿到嗎？", "查詢", "雨傘", "未知"),
+    ("在教室不見的學生證，有人撿到請通知", "查詢", "學生證", "教室"),
+])
+def test_keyword_ask_prioritizes_query_over_register(user_text, expected_action, expected_category, expected_location):
+    ask = ai_parser.make_keyword_ask()
+    result = ai_parser.parse_message(user_text, ask)
+    assert result["action"] == expected_action
+    assert result["category"] == expected_category
+    assert result["location"] == expected_location
 
 # ---------------- 第二輪：邊界與錯誤情況 ----------------
