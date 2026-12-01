@@ -22,6 +22,28 @@ def test_claim(sample_db, item_id, claimer, expected_ok):
 
 
 # ---------------- 第一輪：請從這裡開始加 ----------------
+def test_report_found_normal(db):
+    res = service.report_found(db, "雨傘", "圖書館", "黑色折疊傘")
+    assert res["ok"] is True
+    assert res["data"]["id"] == 1
 
+
+@pytest.mark.parametrize("category, location", [
+    ("", "圖書館"),
+    (None, "圖書館"),
+    ("不存在的物品", "圖書館"),
+    ("雨傘", ""),
+    ("雨傘", None),
+    ("雨傘", "不存在的地點"),
+])
+def test_report_found_invalid_category_or_location(db, category, location):
+    res = service.report_found(db, category, location, "測試描述")
+    assert res["ok"] is False
+
+
+def test_claim_already_claimed_item(sample_db):
+    assert service.claim(sample_db, 1, "王小明")["ok"] is True
+    res = service.claim(sample_db, 1, "李大華")
+    assert res["ok"] is False
 
 # ---------------- 第二輪：邊界與錯誤情況 ----------------
