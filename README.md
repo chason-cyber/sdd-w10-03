@@ -1,5 +1,7 @@
 git switch main # 校園失物招領系統｜W10 協作版本 0
 
+![CI](https://github.com/chason-cyber/sdd-w10-03/actions/workflows/ci.yml/badge.svg)
+
 這是 W10 git 協作練習的起點（版本 0）。
 
 ## 常用指令
