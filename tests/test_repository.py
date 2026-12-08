@@ -84,3 +84,12 @@ def test_mark_claimed_nonexistent_item_returns_false(sample_db):
 # 邊界案例：查詢沒有認領紀錄的人員時，count_claimed_by 應回傳 0
 def test_count_claimed_by_unknown_claimer_returns_zero(sample_db):
     assert repository.count_claimed_by(sample_db, "查無此人") == 0
+
+
+# W12 第一輪
+def test_w12_category_stats_after_claim(sample_db):
+    repository.mark_claimed(sample_db, 1, "小明")
+    stats = {s["類別"]: s for s in repository.category_stats(sample_db)}
+    assert stats["雨傘"]["總件數"] == 2
+    assert stats["雨傘"]["已認領"] == 1
+    assert stats["雨傘"]["待認領"] == 1
