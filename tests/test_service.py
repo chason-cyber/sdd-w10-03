@@ -47,3 +47,6 @@ def test_claim_already_claimed_item(sample_db):
     assert res["ok"] is False
 
 # ---------------- 第二輪：邊界與錯誤情況 ----------------
+# W12 第一輪
+def test_w12_count_waiting(sample_db):
+    assert service.count_waiting(sample_db) == 3
