@@ -78,4 +78,4 @@ def test_keyword_ask_prioritizes_query_over_register(user_text, expected_action,
 ("沒有數字", "沒有數字"),
 ])
 def test_w12_to_halfwidth_digits(text, expected):
-assert ai_parser.to_halfwidth_digits(text) == expected
+    assert ai_parser.to_halfwidth_digits(text) == expected
