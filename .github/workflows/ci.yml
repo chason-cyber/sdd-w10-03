@@ -26,7 +26,7 @@ jobs:
 
 
 
-compat:
+  compat:
     # 加分 A: 在其他 Python 版本也跑一次測試
     runs-on: ubuntu-latest
     strategy:
