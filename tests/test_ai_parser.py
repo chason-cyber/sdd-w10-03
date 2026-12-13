@@ -88,3 +88,13 @@ def test_w12_to_halfwidth_digits(text, expected):
 ])
 def test_w12_to_halfwidth_more(text, expected):
     assert ai_parser.to_halfwidth_digits(text) == expected
+
+# 抓 P-A2：AI 回覆出現多個類別時，必須取「最早出現」的那一個
+@pytest.mark.parametrize("reply, user_text, expected_category", [
+    ("登記|雨傘或水壺|圖書館", "我在圖書館撿到東西", "雨傘"),
+    ("查詢|是水壺還是雨傘？|教室", "請問有人撿到嗎", "水壺"),
+    ("登記|耳機與鑰匙|操場", "撿到物品", "耳機"),
+])
+def test_parse_reply_picks_first_occurring_category(reply, user_text, expected_category):
+    result = ai_parser.parse_reply(reply, user_text)
+    assert result["category"] == expected_category
