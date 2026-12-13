@@ -88,3 +88,13 @@ def test_w12_to_halfwidth_digits(text, expected):
 ])
 def test_w12_to_halfwidth_more(text, expected):
     assert ai_parser.to_halfwidth_digits(text) == expected
+
+# ---------------- 加分 B：mutant 檢查補強 ----------------
+@pytest.mark.parametrize("reply, expected_category", [
+    ("查詢|雨傘水壺|圖書館", "雨傘"),   # 雨傘先出現（P-A2）
+    ("查詢|水壺雨傘|圖書館", "水壺"),   # 水壺先出現
+])
+def test_parse_reply_picks_earliest_category(reply, expected_category):
+    # 類別欄位同時出現兩個類別時，取最早出現的那一個
+    result = ai_parser.parse_reply(reply, "我想找東西")
+    assert result["category"] == expected_category
