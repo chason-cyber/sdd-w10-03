@@ -60,3 +60,18 @@ def test_w12_count_waiting_after_claims(sample_db, claim_ids, expected):
     for item_id in claim_ids:
         service.claim(sample_db, item_id, "小明")
     assert service.count_waiting(sample_db) == expected
+
+# ---------------- 加分 B：mutant 檢查補強 ----------------
+def test_claim_limit_per_person(sample_db):
+    # 每人最多認領 2 件：第 3 件應被拒絕（P-S1）
+    assert service.claim(sample_db, 1, "小明")["ok"] is True
+    assert service.claim(sample_db, 2, "小明")["ok"] is True
+    assert service.claim(sample_db, 3, "小明")["ok"] is False
+    # 上限是算「每個人」的：換別人認領同一件仍可成功
+    assert service.claim(sample_db, 3, "李大華")["ok"] is True
+
+
+def test_report_found_description_length_limit(db):
+    # 描述上限 50 字：剛好 50 字可以，51 字應被拒絕（P-S2）
+    assert service.report_found(db, "雨傘", "圖書館", "傘" * 50)["ok"] is True
+    assert service.report_found(db, "雨傘", "圖書館", "傘" * 51)["ok"] is False
