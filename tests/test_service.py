@@ -78,3 +78,8 @@ def test_report_found_description_length_limit(db, desc_len, expected_ok):
     desc = "字" * desc_len
     res = service.report_found(db, "雨傘", "圖書館", desc)
     assert res["ok"] is expected_ok
+# W14 第一輪
+def test_w14_report_message_has_office_hours(db):
+    result = service.report_found(db, "雨傘", "圖書館")
+    assert result["ok"] is True
+    assert "9:00" in result["message"]
